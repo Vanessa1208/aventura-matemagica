@@ -1,0 +1,151 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
+import Image from "next/image";
+
+const personajes = [
+  {
+    nombre: "Lina la Lince",
+    emoji: "🐱",
+    imagen: "/personajes/lina.png",
+  },
+  {
+    nombre: "Tomás el Tordo",
+    emoji: "🐦",
+    imagen: "/personajes/tomas.png",
+  },
+  {
+    nombre: "Vali la Vizcacha",
+    emoji: "🐹",
+    imagen: "/personajes/vali.png",
+  },
+];
+
+const problemas = [
+  {
+    enunciado: "Lina tenía 482 canicas y le regalaron 359. ¿Cuántas tiene ahora?",
+    respuesta: 841,
+    fondo: "/fondos/bosque1.jpg",
+  },
+  {
+    enunciado: "Tomás tenía 745 semillas y perdió 389. ¿Cuántas le quedan?",
+    respuesta: 356,
+    fondo: "/fondos/bosque2.jpg",
+  },
+  {
+    enunciado: "Vali tenía 608 dulces. Repartió 243 entre sus amigos. ¿Cuántos le quedan?",
+    respuesta: 365,
+    fondo: "/fondos/bosque3.jpg",
+  },
+  {
+    enunciado: "Lina juntó 398 hojas y después 507 más. ¿Cuántas juntó en total?",
+    respuesta: 905,
+    fondo: "/fondos/bosque4.jpg",
+  },
+];
+
+export default function JuegoMatematico() {
+  const [personaje, setPersonaje] = useState(null);
+  const [respuestaUsuario, setRespuestaUsuario] = useState("");
+  const [problemaActual, setProblemaActual] = useState(0);
+  const [correcto, setCorrecto] = useState(null);
+
+  const manejarRespuesta = () => {
+    const respuesta = parseInt(respuestaUsuario);
+    if (respuesta === problemas[problemaActual].respuesta) {
+      setCorrecto(true);
+      setTimeout(() => {
+        setProblemaActual((prev) => (prev + 1) % problemas.length);
+        setRespuestaUsuario("");
+        setCorrecto(null);
+      }, 1500);
+    } else {
+      setCorrecto(false);
+    }
+  };
+
+  return (
+    <div className="max-w-xl mx-auto mt-10 p-4">
+      {!personaje ? (
+        <div>
+          <h1 className="text-2xl font-bold mb-4 text-center">Elige tu personaje</h1>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {personajes.map((p, i) => (
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                key={i}
+                className="cursor-pointer text-center p-4 border rounded-2xl shadow hover:shadow-lg bg-white"
+                onClick={() => setPersonaje(p)}
+              >
+                <Image
+                  src={p.imagen}
+                  alt={p.nombre}
+                  width={100}
+                  height={100}
+                  className="mx-auto rounded-full"
+                />
+                <p className="mt-2 font-semibold text-lg">{p.nombre}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <Card
+          className="p-0 overflow-hidden relative rounded-3xl shadow-xl border-none"
+        >
+          <Image
+            src={problemas[problemaActual].fondo}
+            alt="Fondo del problema"
+            fill
+            className="object-cover opacity-30 absolute z-0"
+          />
+          <CardContent className="relative z-10 p-6">
+            <div className="flex items-center gap-4 mb-4">
+              <Image
+                src={personaje.imagen}
+                alt={personaje.nombre}
+                width={60}
+                height={60}
+                className="rounded-full"
+              />
+              <h2 className="text-xl font-bold">
+                {personaje.nombre} te dice:
+              </h2>
+            </div>
+            <p className="mb-4 text-lg font-medium">
+              {problemas[problemaActual].enunciado}
+            </p>
+            <Input
+              type="number"
+              value={respuestaUsuario}
+              onChange={(e) => setRespuestaUsuario(e.target.value)}
+              placeholder="Escribe tu respuesta"
+              className="mb-4 bg-white"
+            />
+            <Button onClick={manejarRespuesta}>Revisar</Button>
+            {correcto === true && (
+              <motion.p
+                className="text-green-600 mt-3 font-semibold text-lg"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                ¡Correcto! 🎉
+              </motion.p>
+            )}
+            {correcto === false && (
+              <motion.p
+                className="text-red-500 mt-3 font-semibold text-lg"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+              >
+                Intenta otra vez 💡
+              </motion.p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
