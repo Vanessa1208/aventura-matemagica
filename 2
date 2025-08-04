@@ -1,0 +1,108 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Howl } from "howler";
+import confetti from "canvas-confetti";
+
+const personajes = [
+  { nombre: "Lina la Lince", emoji: "🐱", color: "bg-pink-200" },
+  { nombre: "Tomás el Tordo", emoji: "🐦", color: "bg-blue-200" },
+  { nombre: "Vali la Vizcacha", emoji: "🐹", color: "bg-yellow-200" },
+];
+
+const problemas = [
+  {
+    enunciado: "Lina tenía 482 canicas y le regalaron 359. ¿Cuántas tiene ahora?",
+    respuesta: 841,
+  },
+  {
+    enunciado: "Tomás tenía 745 semillas y perdió 389. ¿Cuántas le quedan?",
+    respuesta: 356,
+  },
+];
+
+const sonidoCorrecto = new Howl({
+  src: ["/sounds/correct.mp3"],
+});
+
+const sonidoIncorrecto = new Howl({
+  src: ["/sounds/wrong.mp3"],
+});
+
+export default function AventuraMatemagica() {
+  const [personaje, setPersonaje] = useState(null);
+  const [respuestaUsuario, setRespuestaUsuario] = useState("");
+  const [problemaActual, setProblemaActual] = useState(0);
+  const [correcto, setCorrecto] = useState(null);
+  const [puntos, setPuntos] = useState(0);
+
+  const manejarRespuesta = () => {
+    const respuesta = parseInt(respuestaUsuario);
+    if (respuesta === problemas[problemaActual].respuesta) {
+      setCorrecto(true);
+      sonidoCorrecto.play();
+      confetti();
+      setPuntos((p) => p + 10);
+      setTimeout(() => {
+        setProblemaActual((prev) => (prev + 1) % problemas.length);
+        setRespuestaUsuario("");
+        setCorrecto(null);
+      }, 2000);
+    } else {
+      setCorrecto(false);
+      sonidoIncorrecto.play();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-green-50 p-6 text-center font-sans">
+      {!personaje ? (
+        <>
+          <h1 className="text-3xl font-bold mb-6 animate-bounce">¡Aventura Matemágica!</h1>
+          <p className="mb-4 text-lg">Elige un personaje para comenzar:</p>
+          <div className="flex justify-center gap-6">
+            {personajes.map((p, i) => (
+              <motion.div
+                key={i}
+                whileHover={{ scale: 1.2 }}
+                className={`cursor-pointer p-4 rounded-xl shadow-md ${p.color}`}
+                onClick={() => setPersonaje(p)}
+              >
+                <div className="text-5xl">{p.emoji}</div>
+                <p className="mt-2 font-bold">{p.nombre}</p>
+              </motion.div>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="max-w-xl mx-auto mt-6 bg-white p-6 rounded-xl shadow-lg">
+          <h2 className="text-xl font-bold mb-4">
+            {personaje.emoji} {personaje.nombre}
+          </h2>
+          <p className="mb-3 text-lg">{problemas[problemaActual].enunciado}</p>
+          <input
+            type="number"
+            className="border p-2 rounded w-full mb-4"
+            value={respuestaUsuario}
+            onChange={(e) => setRespuestaUsuario(e.target.value)}
+            placeholder="Escribe tu respuesta"
+          />
+          <button
+            className="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded"
+            onClick={manejarRespuesta}
+          >
+            Revisar
+          </button>
+
+          {correcto === true && (
+            <p className="text-green-600 mt-3 font-semibold animate-pulse">¡Correcto! 🎉</p>
+          )}
+          {correcto === false && (
+            <p className="text-red-500 mt-3 font-semibold">Intenta otra vez 💡</p>
+          )}
+
+          <div className="mt-6 text-lg">⭐ Puntos: {puntos}</div>
+        </div>
+      )}
+    </div>
+  );
+}
